@@ -413,7 +413,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <dl class="facts">
         <dt>Role</dt><dd>Backend · 선착순 쿠폰 담당</dd>
         <dt>Period</dt><dd>2026.11 – 진행 중</dd>
-        <dt>Team</dt><dd>Backend 3</dd>
+        <dt>Team</dt><dd>Backend 2</dd>
         <dt>Stack</dt><dd>Spring Boot · MyBatis · MySQL · Redis · Kafka · Prometheus · Grafana · k6</dd>
       </dl>
     </div>
@@ -561,7 +561,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <thead><tr><th>대기열</th><th>202를 준 신청의 안전</th><th>비용</th><th>판단</th></tr></thead>
           <tbody>
             <tr><td>서버 메모리 큐</td><td>서버가 죽으면 사라짐</td><td>추가 인프라 없음</td><td>202 약속을 못 지킴</td></tr>
-            <tr><td>Redis Stream</td><td>Redis 재시작 시 유실 가능</td><td>가장 바쁜 관문 Redis에 부하 · 장애 집중</td><td>기능은 가능, 보류</td></tr>
+            <tr><td>Redis Stream</td><td>Redis 재시작 시 유실 가능</td><td>가장 바쁜 관문 Redis에 부하 · 장애 집중</td><td>유실 위험, 관문과 장애 지점 공유</td></tr>
             <tr class="pick"><td>Kafka</td><td>브로커 디스크 기록 후 202</td><td>인프라 1개 추가</td><td>채택</td></tr>
           </tbody>
         </table>
