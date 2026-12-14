@@ -550,7 +550,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
     <div class="block rv" id="son-ts2">
       <p class="kicker">트러블슈팅 2 · 당첨자 저장 병목</p>
-      <h3>설계 고민: 한 행에 몰리는 당첨자 저장, 어디에 쌓아 묶을까</h3>
+      <h3>설계 고민: 메모리 큐 vs Redis Stream vs Kafka</h3>
       <div class="trio">
         <div><h4>상황</h4><p>초당 500건, 쿠폰 1만 장 전원 당첨</p><p class="arrow">당첨자마다 같은 쿠폰 행을 UPDATE, 한 명씩 줄 섬</p></div>
         <div><h4>문제 상황</h4><p>커넥션 10/10 · 대기 190 · Tomcat 200/200</p><p class="arrow">쿠폰과 무관한 상품 조회까지 3초 넘게, 500 90건</p></div>
