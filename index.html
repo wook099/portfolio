@@ -434,75 +434,92 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="block rv">
       <p class="kicker">System Architecture</p>
       <h3>시스템 아키텍처</h3>
-      <p class="sub">Redis가 떨어질 요청을 먼저 거르고, 당첨자 저장은 Kafka 컨슈머가 모아서 한 번에 합니다. 지표는 API와 다른 포트로 수집해 부하 중에도 끊기지 않습니다.</p>
-      <figure class="shot pad cool" style="margin:0"><svg viewBox="0 0 1120 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="채소니 쿠폰 발급 아키텍처" style="width:100%;height:auto;display:block;font-family:var(--sans)">
+      <p class="sub">k6 → Spring Boot → Redis 관문 → Kafka → Consumer → MySQL. 인프라는 Docker Compose로 구성하고, 지표는 API와 다른 포트(8081)로 수집합니다.</p>
+      <figure class="shot pad" style="margin:0"><svg viewBox="0 0 1500 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="채소니 쿠폰 발급 아키텍처" style="width:100%;height:auto;display:block;font-family:var(--sans)">
   <defs>
-    <marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5a6577"/></marker>
-    <marker id="sb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3b6fd8"/></marker>
+    <marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#4a4a3a" stroke-width="1.8"/></marker>
   </defs>
-  <g font-size="13" fill="#5a6577">
-    <!-- row 1 -->
-    <rect x="20" y="40" width="150" height="84" rx="14" fill="#fff" stroke="#c9d3e3" stroke-width="1.5"/>
-    <text x="95" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2533">k6</text>
-    <text x="95" y="100" text-anchor="middle">쿠폰 요청 몰림</text>
+  <style>
+    .t{font-size:20px;font-weight:700;fill:#2b2b25}
+    .s{font-size:15.5px;fill:#6b6b5c}
+    .g{font-size:18px;font-weight:700}
+    .l{font-size:14px;fill:#4a4a3a;font-weight:600}
+    .lm{font-size:13.5px;fill:#7a7a6a}
+    .ar{fill:none;stroke:#4a4a3a;stroke-width:2.2}
+    .ic{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  </style>
 
-    <rect x="240" y="40" width="210" height="84" rx="14" fill="#fff" stroke="#c9d3e3" stroke-width="1.5"/>
-    <text x="345" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2533">Spring Boot API</text>
-    <text x="345" y="100" text-anchor="middle">Tomcat 200 · Hikari 10</text>
+  <!-- client -->
+  <rect x="30" y="250" width="170" height="120" rx="14" fill="#fff" stroke="#cfcfc6" stroke-width="1.6"/>
+  <g class="ic" stroke="#6b6b5c" transform="translate(103 270)"><path d="M2 14 7 6l4 5 3-4 6 7"/><path d="M0 18h22"/></g>
+  <text x="115" y="318" text-anchor="middle" class="t">k6</text>
+  <text x="115" y="344" text-anchor="middle" class="s">부하 테스트</text>
 
-    <rect x="520" y="40" width="210" height="84" rx="14" fill="#fff" stroke="#d64545" stroke-width="1.5"/>
-    <text x="625" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2533">Redis 관문</text>
-    <text x="625" y="100" text-anchor="middle">Lua · 기간 · 중복 · 수량</text>
+  <!-- app group -->
+  <rect x="250" y="30" width="470" height="545" rx="14" fill="#eef4e4" stroke="#7a9a5c" stroke-width="1.8"/>
+  <text x="272" y="64" class="g" fill="#5b7a3e">Spring Boot 애플리케이션</text>
 
-    <rect x="820" y="40" width="270" height="84" rx="14" fill="#eef3fe" stroke="#3b6fd8" stroke-width="2"/>
-    <text x="955" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2533">Kafka</text>
-    <text x="955" y="100" text-anchor="middle">topic: coupon-issue</text>
+  <rect x="300" y="120" width="380" height="240" rx="14" fill="#fff" stroke="#7a9a5c" stroke-width="1.8"/>
+  <text x="490" y="214" text-anchor="middle" font-size="18" font-weight="700" fill="#7a9a5c" font-family="var(--mono)">&lt;/&gt;</text>
+  <text x="490" y="250" text-anchor="middle" class="t">쿠폰 받기 API</text>
+  <text x="490" y="278" text-anchor="middle" class="s">Tomcat 200 · Hikari 10</text>
 
-    <line x1="170" y1="82" x2="236" y2="82" stroke="#5a6577" stroke-width="1.6" marker-end="url(#sa)"/>
-    <line x1="450" y1="82" x2="516" y2="82" stroke="#5a6577" stroke-width="1.6" marker-end="url(#sa)"/>
-    <line x1="730" y1="82" x2="816" y2="82" stroke="#3b6fd8" stroke-width="2" marker-end="url(#sb)"/>
-    <text x="773" y="72" text-anchor="middle" font-size="12" fill="#3b6fd8" font-weight="600">당첨 → 발행</text>
-    <text x="773" y="104" text-anchor="middle" font-size="12" fill="#3b6fd8">즉시 202</text>
+  <rect x="300" y="430" width="380" height="110" rx="14" fill="#fff" stroke="#7a9a5c" stroke-width="1.8"/>
+  <text x="490" y="478" text-anchor="middle" class="t">Kafka Consumer × 3</text>
+  <text x="490" y="506" text-anchor="middle" class="s">쿠폰별로 묶어 저장</text>
 
-    <path d="M625 40 V14 H345 V36" fill="none" stroke="#d64545" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#sa)"/>
-    <text x="485" y="10" text-anchor="middle" font-size="12" fill="#d64545" font-weight="600">매진 · 중복 → 409 (DB까지 가지 않음)</text>
+  <!-- docker group -->
+  <rect x="780" y="30" width="690" height="545" rx="14" fill="#f3f6fa" stroke="#9aa4b0" stroke-width="1.8"/>
+  <text x="802" y="64" class="g" fill="#55606e">Docker Compose</text>
 
-    <!-- row 2 -->
-    <rect x="820" y="200" width="270" height="96" rx="14" fill="#eef3fe" stroke="#3b6fd8" stroke-width="2"/>
-    <text x="955" y="234" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2533">Consumer × 3</text>
-    <text x="955" y="258" text-anchor="middle">최대 500건씩 받아 쿠폰별로 묶음</text>
-    <text x="955" y="280" text-anchor="middle">재시도 3회 → 실패 시 DLT</text>
-    <line x1="955" y1="124" x2="955" y2="196" stroke="#3b6fd8" stroke-width="2" marker-end="url(#sb)"/>
+  <rect x="820" y="120" width="260" height="100" rx="14" fill="#fff" stroke="#c0703f" stroke-width="1.8"/>
+  <g class="ic" stroke="#c0703f" transform="translate(940 132)"><path d="M11 0 3 12h7l-1 10 8-12h-7z"/></g>
+  <text x="950" y="180" text-anchor="middle" class="t">Redis</text>
+  <text x="950" y="205" text-anchor="middle" class="s">Lua · 수량 · 중복 확인</text>
 
-    <rect x="520" y="200" width="210" height="96" rx="14" fill="#fff" stroke="#c9d3e3" stroke-width="1.5"/>
-    <text x="625" y="234" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2533">MySQL</text>
-    <text x="625" y="258" text-anchor="middle">INSERT IGNORE 여러 행</text>
-    <text x="625" y="280" text-anchor="middle">+ UPDATE +N · 커밋 1번</text>
-    <line x1="820" y1="248" x2="734" y2="248" stroke="#3b6fd8" stroke-width="2" marker-end="url(#sb)"/>
-    <text x="777" y="238" text-anchor="middle" font-size="12" fill="#3b6fd8" font-weight="600">배치 저장</text>
+  <rect x="820" y="260" width="260" height="100" rx="14" fill="#fff" stroke="#c0703f" stroke-width="1.8"/>
+  <g class="ic" stroke="#c0703f" transform="translate(938 272)"><path d="M0 3h24M0 10h24M0 17h24"/></g>
+  <text x="950" y="320" text-anchor="middle" class="t">Kafka</text>
+  <text x="950" y="345" text-anchor="middle" class="s">coupon-issue · DLT</text>
 
-    <!-- monitoring -->
-    <rect x="240" y="200" width="210" height="96" rx="14" fill="#fff" stroke="#c9d3e3" stroke-width="1.5"/>
-    <text x="345" y="234" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2533">Prometheus</text>
-    <text x="345" y="258" text-anchor="middle">Actuator :8081 · 1초 수집</text>
-    <text x="345" y="280" text-anchor="middle">k6 remote write</text>
-    <line x1="345" y1="124" x2="345" y2="196" stroke="#5a6577" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#sa)"/>
+  <rect x="820" y="435" width="260" height="110" rx="14" fill="#fff" stroke="#2b7aa8" stroke-width="1.8"/>
+  <g class="ic" stroke="#2b7aa8" transform="translate(939 447)"><ellipse cx="11" cy="4" rx="10" ry="4"/><path d="M1 4v14c0 2.2 4.5 4 10 4s10-1.8 10-4V4M1 11c0 2.2 4.5 4 10 4s10-1.8 10-4"/></g>
+  <text x="950" y="500" text-anchor="middle" class="t">MySQL</text>
+  <text x="950" y="526" text-anchor="middle" class="s">INSERT IGNORE + UPDATE +N</text>
 
-    <rect x="20" y="200" width="150" height="96" rx="14" fill="#fff" stroke="#c9d3e3" stroke-width="1.5"/>
-    <text x="95" y="242" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2533">Grafana</text>
-    <text x="95" y="266" text-anchor="middle">커넥션 · 스레드 · 지연</text>
-    <line x1="240" y1="248" x2="174" y2="248" stroke="#5a6577" stroke-width="1.4" marker-end="url(#sa)"/>
+  <rect x="1130" y="90" width="310" height="455" rx="14" fill="none" stroke="#2b7aa8" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <text x="1150" y="122" class="g" fill="#2b7aa8" font-size="16">Monitoring</text>
 
-    <!-- legend -->
-    <g font-size="12.5">
-      <line x1="20" y1="360" x2="52" y2="360" stroke="#3b6fd8" stroke-width="2"/>
-      <text x="62" y="364">요청 스레드와 분리된 저장 경로 (Kafka 모드)</text>
-      <line x1="400" y1="360" x2="432" y2="360" stroke="#d64545" stroke-width="1.4" stroke-dasharray="5 4"/>
-      <text x="442" y="364">Redis에서 바로 끝나는 요청</text>
-      <line x1="660" y1="360" x2="692" y2="360" stroke="#5a6577" stroke-width="1.4" stroke-dasharray="5 4"/>
-      <text x="702" y="364">지표 수집 (API와 다른 포트)</text>
-    </g>
-  </g>
+  <rect x="1160" y="150" width="250" height="110" rx="14" fill="#fff" stroke="#2b7aa8" stroke-width="1.8"/>
+  <text x="1285" y="198" text-anchor="middle" class="t">Prometheus</text>
+  <text x="1285" y="226" text-anchor="middle" class="s">1초마다 지표 수집</text>
+
+  <rect x="1160" y="380" width="250" height="110" rx="14" fill="#fff" stroke="#2b7aa8" stroke-width="1.8"/>
+  <text x="1285" y="428" text-anchor="middle" class="t">Grafana</text>
+  <text x="1285" y="456" text-anchor="middle" class="s">커넥션 · 스레드 · 지연</text>
+
+  <!-- arrows -->
+  <line x1="200" y1="310" x2="296" y2="310" class="ar" marker-end="url(#ca)"/>
+
+  <line x1="680" y1="170" x2="816" y2="170" class="ar" marker-end="url(#ca)"/>
+  <text x="748" y="160" text-anchor="middle" class="l">① 관문 확인</text>
+  <text x="748" y="194" text-anchor="middle" class="lm">매진 · 중복 409</text>
+
+  <line x1="680" y1="300" x2="816" y2="300" class="ar" marker-end="url(#ca)"/>
+  <text x="748" y="290" text-anchor="middle" class="l">② 당첨 시 발행</text>
+  <text x="748" y="324" text-anchor="middle" class="lm">즉시 202</text>
+
+  <path d="M820 345 H750 V460 H684" class="ar" marker-end="url(#ca)"/>
+  <text x="738" y="402" text-anchor="end" class="l">③ 500건씩 소비</text>
+
+  <line x1="680" y1="510" x2="816" y2="510" class="ar" marker-end="url(#ca)"/>
+  <text x="748" y="500" text-anchor="middle" class="l">④ 배치 저장</text>
+  <text x="748" y="534" text-anchor="middle" class="lm">커밋 1번</text>
+
+  <path d="M600 120 V96 H1285 V146" fill="none" stroke="#2b7aa8" stroke-width="1.8" stroke-dasharray="7 5" marker-end="url(#ca)"/>
+  <text x="940" y="88" text-anchor="middle" class="lm">Actuator :8081 (API와 다른 포트)</text>
+
+  <line x1="1285" y1="260" x2="1285" y2="376" class="ar" marker-end="url(#ca)"/>
 </svg></figure>
     </div>
 
