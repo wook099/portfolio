@@ -361,7 +361,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="body">
           <div class="top"><h3>채소니</h3><span class="role">Backend · 쿠폰 담당</span></div>
           <p class="meta">2026.11 – 진행 중 · 재고관리 커머스 서비스</p>
-          <p class="d">선착순 쿠폰에 요청이 몰려도 정확히 발급하고, 쿠폰과 상관없는 API까지 멈추지 않게 만듭니다.</p>
+          <p class="d">타임세일처럼 요청이 한순간 몰려도 쿠폰은 정확히 발급하고, 쿠폰과 상관없는 API는 멈추지 않게 만듭니다.</p>
           <a class="go" href="#sonchae">자세히 보기 →</a>
           <div class="pts">
             <a href="#son-ts1"><i>1</i><span>락 전략 비교와 Redis 관문으로 초과 발급 차단</span><em>→</em></a>
@@ -421,7 +421,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="block rv" style="margin-top:0">
       <p class="kicker">How I worked</p>
       <h3>측정으로 한계를 찾고, 그 한계를 푸는 기술을 다음 단계로</h3>
-      <p class="sub">같은 부하 스크립트로 단계마다 다시 재며 쿠폰 받기를 다섯 번 고쳤습니다.</p>
+      <p class="sub">타임세일처럼 한순간 몰리는 트래픽을 가정하고, <b>정확히 N장만 발급</b> · <b>쿠폰과 무관한 API는 정상</b> 두 기준을 세워 같은 부하 스크립트로 단계마다 다시 쟀습니다.</p>
       <ol class="stages">
         <li><b>01</b><h4>락 적용</h4><p>초과 발급</p><p class="n">1,000장 → <i>100장</i></p><span>쿠폰 100장 · 1,000명</span></li>
         <li><b>02</b><h4>조건부 UPDATE</h4><p>초당 발급</p><p class="n">567 → <i>712건</i></p><span>비관락 대비 26% ↑</span></li>
@@ -543,45 +543,56 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </div></div>
       <div class="grid3">
         <div class="c"><p class="lab">선택 이유</p><p><strong>UPDATE … WHERE 발급 수 &lt; 총 수량</strong> 한 문장으로 확인과 +1을 같이 처리</p><p class="res">비관락보다 26% 빠르고 정확성은 동일</p></div>
-        <div class="c hl"><p class="lab" style="color:var(--pc)">추가 개선 · Redis Lua 관문</p><p>기간 · 중복 · 수량 확인을 <strong>Lua 한 번</strong>에, 매진 요청은 DB 전에 409</p><p class="res">초당 12,000건에서 상품 조회 242ms → 41ms</p></div>
+        <div class="c hl"><p class="lab" style="color:var(--pc)">추가 개선 · Redis Lua 관문</p><p>기간 · 중복 · 수량 확인을 <strong>Lua 한 번</strong>에, 매진 요청은 DB 전에 409</p><p class="res">초당 12,000건에서 상품 조회 87~242ms → 약 40ms</p></div>
         <div class="c wn"><p class="lab" style="color:var(--warn)">남은 과제</p><p>Redis는 떨어질 사람만 걸러 줌. 1만 장 전원 당첨이면 저장이 쿠폰 한 행에 몰림</p><p class="res w">트러블슈팅 2로</p></div>
       </div>
     </div>
 
     <div class="block rv" id="son-ts2">
       <p class="kicker">트러블슈팅 2 · 당첨자 저장 병목</p>
-      <h3>Kafka 비동기 배치 저장으로 당첨자 저장을 요청에서 분리</h3>
+      <h3>설계 고민: 한 행에 몰리는 당첨자 저장, 어디에 쌓아 묶을까</h3>
       <div class="trio">
-        <div><h4>상황 · 기준 측정</h4><p>초당 1,000건, 쿠폰 1만 장</p><p class="arrow">당첨자 전원이 쿠폰 한 행 UPDATE에 줄 섬</p></div>
-        <div><h4>문제 상황</h4><p>커넥션 10/10, 대기 190 · Tomcat 200/200</p><p class="arrow">쿠폰과 무관한 상품 조회까지 4.7초, 500 157건</p></div>
-        <div class="key"><h4>목표</h4><p class="arrow">당첨자 저장을 요청 처리에서 분리</p></div>
+        <div><h4>상황</h4><p>초당 500건, 쿠폰 1만 장 전원 당첨</p><p class="arrow">당첨자마다 같은 쿠폰 행을 UPDATE, 한 명씩 줄 섬</p></div>
+        <div><h4>문제 상황</h4><p>커넥션 10/10 · 대기 190 · Tomcat 200/200</p><p class="arrow">쿠폰과 무관한 상품 조회까지 3초 넘게, 500 90건</p></div>
+        <div class="key"><h4>목표</h4><p class="arrow">저장을 요청에서 떼고, 모아서 한 번에</p></div>
       </div>
+      <div class="tbl"><div class="tbl-scroll">
+        <table>
+          <thead><tr><th>대기열</th><th>202를 준 신청의 안전</th><th>비용</th><th>판단</th></tr></thead>
+          <tbody>
+            <tr><td>서버 메모리 큐</td><td>서버가 죽으면 사라짐</td><td>추가 인프라 없음</td><td>202 약속을 못 지킴</td></tr>
+            <tr><td>Redis Stream</td><td>Redis 재시작 시 유실 가능</td><td>가장 바쁜 관문 Redis에 부하 · 장애 집중</td><td>기능은 가능, 보류</td></tr>
+            <tr class="pick"><td>Kafka</td><td>브로커 디스크 기록 후 202</td><td>인프라 1개 추가</td><td>채택</td></tr>
+          </tbody>
+        </table>
+      </div></div>
       <div class="grid3">
         <div class="c">
           <p class="lab">발급 흐름</p>
           <h4>요청은 접수만, 저장은 모아서</h4>
           <ul class="dot">
-            <li>요청: Redis 관문 통과 → Kafka 발행 → <strong>202</strong></li>
-            <li>컨슈머 3개가 최대 500건씩 받아 <strong>쿠폰별로 묶음</strong></li>
-          </ul>
-        </div>
-        <div class="c hl">
-          <p class="lab" style="color:var(--pc)">배치 저장</p>
-          <h4>한 행 경합을 커밋 한 번으로</h4>
-          <ul class="dot">
-            <li><strong>INSERT IGNORE</strong> 여러 행 + <strong>UPDATE +N</strong>, 커밋 1번</li>
-            <li>배치를 다시 받아도 이미 저장된 회원은 건너뜀</li>
+            <li>관문 통과 → Kafka 발행 → <strong>202</strong></li>
+            <li>컨슈머 3개가 최대 500건씩, 쿠폰별 <strong>INSERT IGNORE + UPDATE +N</strong> 커밋 1번</li>
           </ul>
           <p class="res">신청부터 DB 저장까지 p95 0.73초</p>
         </div>
+        <div class="c hl">
+          <p class="lab" style="color:var(--pc)">202의 무게</p>
+          <h4>접수한 신청은 잃지 않게</h4>
+          <ul class="dot">
+            <li><strong>acks=all</strong> 확인 후 응답, 발행 실패 시 Redis 관문 자리를 되돌림</li>
+            <li>같은 메시지를 다시 받아도 INSERT IGNORE로 중복 발급 없음</li>
+          </ul>
+          <p class="res">최소 한 번 전달 + 멱등 저장</p>
+        </div>
         <div class="c wn">
           <p class="lab" style="color:var(--warn)">남은 과제</p>
-          <h4>4번 실패한 배치는 DLT로</h4>
+          <h4>재처리와 복제는 아직</h4>
           <ul class="dot">
-            <li>DB 일시 장애도 DLT로 가고 자동 재처리 없음</li>
-            <li>개선: 일시 오류는 계속 재시도, 데이터 오류만 1건씩 DLT</li>
+            <li>4번 실패한 배치는 DLT로, 자동 재처리 없음</li>
+            <li>브로커 1대 · 복제 1이라 장애 시 복제는 미검증</li>
           </ul>
-          <p class="res w">측정 중 DLT는 모든 실행에서 0건</p>
+          <p class="res w">개선: 일시 오류는 계속 재시도</p>
         </div>
       </div>
     </div>
