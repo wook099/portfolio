@@ -576,7 +576,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </div></div>
       <div class="grid3">
         <div class="c"><p class="lab">선택 이유</p><p>데이터 변경 주기가 <strong>일 1회로 명확</strong>하여, Cache-Aside 없이 데이터 정확성 확보 및 네트워크 대역폭 감소</p></div>
-        <div class="c hl"><p class="lab" style="color:var(--pc)">ETag 동작</p><p>버전을 비교해 같으면 <strong>쿼리 없이 본문 없는 304 반환</strong></p><p class="res">Payload 데이터 전송량 절감</p></div>
+        <div class="c hl"><p class="lab" style="color:var(--pc)">ETag 동작</p><p>버전을 비교해 같으면 <strong>마커 조회 없이 304 반환</strong></p><p class="res">Payload 데이터 전송량 절감</p></div>
         <div class="c wn"><p class="lab" style="color:var(--warn)">남은 과제 · 아직 무거운 쿼리</p><p>전시 데이터는 약 4만 건 (최대 10만 건)</p><p class="res w">1회 조회 시 약 198ms 소요</p></div>
       </div>
     </div>
@@ -588,27 +588,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="c">
           <h4><span class="num">1</span>고민</h4>
           <p class="big">198ms</p>
-          <p><strong>왜 이렇게 느린가?</strong><br>EXPLAIN ANALYZE로 실행 계획 확인</p>
+          <p>EXPLAIN ANALYZE로 실행 계획 확인</p>
           <p class="plan"><b>Table scan</b><br>rows 40,220</p>
-          <p class="res w">풀 스캔으로 인한 성능 저하 발견</p>
+          <p class="res w">전시 테이블 풀 스캔</p>
         </div>
         <div class="c">
           <h4><span class="num">2</span>시도</h4>
-          <p><strong>Status 인덱스 적용</strong><br>인덱스를 추가했음에도 실행 계획은 여전히 인덱스를 선택하지 않음</p>
+          <p><strong>status 인덱스 추가</strong></p>
           <p class="plan">여전히<br><b>Table scan</b></p>
-          <p class="res w">왜 옵티마이저가 인덱스를 무시했을까?</p>
+          <p class="res w">옵티마이저가 인덱스를 쓰지 않음</p>
         </div>
         <div class="c wn">
           <h4><span class="num">3</span>원인 분석</h4>
-          <p>인덱스 리프엔 status와 PK뿐. 조인에 쓸 exhibit_hall_id를 찾으러 클러스터드 인덱스를 다시 탐색 (I/O 발생)</p>
+          <p>인덱스에 조인 키 <strong>exhibit_hall_id</strong>가 없어 전시 테이블을 다시 조회</p>
           <p class="plan">인덱스 경로 · <b>2만 번의 랜덤 I/O</b><br>풀 스캔 · <b>전 범위 순차 I/O</b></p>
-          <p class="res w">4만 건 중 2만 번을 직접 찾아가느니 전체를 한 번 읽는 게 싸다고 판단</p>
+          <p class="res w">풀 스캔이 더 싸다고 판단</p>
         </div>
         <div class="c hl">
           <h4><span class="num">4</span>해결</h4>
-          <p><strong>테이블로 찾아가는 2만 건을 제거</strong><br>조인 키까지 담은 커버링 인덱스 적용. 위경도는 exhibit_hall을 PK로 조인해 조회</p>
+          <p>조인 키까지 담은 <strong>커버링 인덱스</strong> 적용</p>
           <div class="cols"><span>status</span><span>exhibit_hall_id</span></div>
-          <p class="res">전시 테이블 Random I/O 제거로 커버링 인덱스 스캔 유도</p>
+          <p class="res">전시 테이블 재조회 제거</p>
         </div>
       </div>
       <div class="result">
