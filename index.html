@@ -596,11 +596,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
           <h4><span class="num">2</span>시도</h4>
           <p><strong>status 인덱스 추가</strong></p>
           <p class="plan">여전히<br><b>Table scan</b></p>
-          <p class="res w">옵티마이저가 인덱스를 쓰지 않음</p>
+          <p class="res w">왜 옵티마이저가 인덱스를 무시했을까?</p>
         </div>
         <div class="c wn">
           <h4><span class="num">3</span>원인 분석</h4>
-          <p>인덱스에 조인 키 <strong>exhibit_hall_id</strong>가 없어 전시 테이블을 다시 조회</p>
+          <p>위경도 조인에 쓸 <strong>exhibit_hall_id</strong>가 인덱스에 없어 전시 테이블을 다시 조회</p>
           <p class="plan">인덱스 경로 · <b>2만 번의 랜덤 I/O</b><br>풀 스캔 · <b>전 범위 순차 I/O</b></p>
           <p class="res w">풀 스캔이 더 싸다고 판단</p>
         </div>
