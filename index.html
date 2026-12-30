@@ -600,15 +600,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         </div>
         <div class="c wn">
           <h4><span class="num">3</span>원인 분석</h4>
-          <p>인덱스 리프엔 status와 PK뿐. 위경도는 PK로 클러스터드 인덱스를 다시 탐색 (I/O 발생)</p>
+          <p>인덱스 리프엔 status와 PK뿐. 조인에 쓸 exhibit_hall_id를 찾으러 클러스터드 인덱스를 다시 탐색 (I/O 발생)</p>
           <p class="plan">인덱스 경로 · <b>2만 번의 랜덤 I/O</b><br>풀 스캔 · <b>전 범위 순차 I/O</b></p>
           <p class="res w">4만 건 중 2만 번을 직접 찾아가느니 전체를 한 번 읽는 게 싸다고 판단</p>
         </div>
         <div class="c hl">
           <h4><span class="num">4</span>해결</h4>
-          <p><strong>테이블로 찾아가는 2만 건을 제거</strong><br>필요한 컬럼만 담은 커버링 인덱스 적용</p>
-          <div class="cols"><span>id</span><span>lat</span><span>lng</span></div>
-          <p class="res">테이블 Random I/O 제거로 커버링 인덱스 스캔 유도 (Using index)</p>
+          <p><strong>테이블로 찾아가는 2만 건을 제거</strong><br>조인 키까지 담은 커버링 인덱스 적용. 위경도는 exhibit_hall을 PK로 조인해 조회</p>
+          <div class="cols"><span>status</span><span>exhibit_hall_id</span></div>
+          <p class="res">전시 테이블 Random I/O 제거로 커버링 인덱스 스캔 유도</p>
         </div>
       </div>
       <div class="result">
